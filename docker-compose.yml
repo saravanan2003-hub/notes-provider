@@ -8,6 +8,12 @@ services:
       - "5557:5557"
     environment:
       ISSUER: "${ISSUER}"
+      NOTES_CONFIDENTIAL_CLIENT_SECRET: "${NOTES_CONFIDENTIAL_CLIENT_SECRET:?set in .env}"
+      NOTES_MACHINE_CLIENT_SECRET: "${NOTES_MACHINE_CLIENT_SECRET:?set in .env}"
+      ALICE_PASSWORD_HASH: "${ALICE_PASSWORD_HASH:?set in .env}"
+      BOB_PASSWORD_HASH: "${BOB_PASSWORD_HASH:?set in .env}"
+      CAROL_PASSWORD_HASH: "${CAROL_PASSWORD_HASH:?set in .env}"
+      MANAGE_API_KEY: "${MANAGE_API_KEY:?set in .env}"
 
   notes-provider:
     build:
@@ -24,4 +30,10 @@ services:
       OIDC_ACCEPTED_AUDIENCES: "notes-public-pkce,notes-confidential,notes-machine"
       OIDC_JWKS_CACHE_TTL: "300"
       OIDC_LEEWAY_SECONDS: "30"
-      ADMIN_API_KEY: "dev-admin-key"
+      ADMIN_API_KEY: "${ADMIN_API_KEY:?set in .env}"
+      BASIC_AUTH_USERNAME: "${BASIC_AUTH_USERNAME:?set in .env}"
+      BASIC_AUTH_PASSWORD: "${BASIC_AUTH_PASSWORD:?set in .env}"
+      BEARER_TOKEN: "${BEARER_TOKEN:?set in .env}"
+      API_KEY: "${API_KEY:?set in .env}"
+      API_KEY_PREFIX_RAW: "${API_KEY_PREFIX_RAW:?set in .env}"
+      API_KEY_SUFFIX_RAW: "${API_KEY_SUFFIX_RAW:?set in .env}"

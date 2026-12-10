@@ -67,7 +67,7 @@ Step 1: Scalekit sends the user to our login page
         → browser opens https://our-url/auth
 
 Step 2: User types their email and password
-        → e.g. alice@example.com / alice-pass
+        → e.g. alice@example.com / $ALICE_PASSWORD
 
 Step 3: Go checks the credentials
         → if correct, creates a "code" (a temporary ticket)
@@ -126,9 +126,9 @@ The app comes with 3 users already set up (hardcoded in the Go program). You can
 
 | Email | Password |
 |---|---|
-| `alice@example.com` | `alice-pass` |
-| `bob@example.com` | `bob-pass` |
-| `carol@example.com` | `carol-pass` |
+| `alice@example.com` | `$ALICE_PASSWORD` |
+| `bob@example.com` | `$BOB_PASSWORD` |
+| `carol@example.com` | `$CAROL_PASSWORD` |
 
 These are **fake test users** — do not use real passwords here.
 
@@ -143,8 +143,8 @@ Three clients are built in:
 | Client ID | Client Secret | Use case |
 |---|---|---|
 | `notes-public-pkce` | (no secret) | Browser-based login with PKCE security |
-| `notes-confidential` | `notes-confidential-secret` | Server-side app login |
-| `notes-machine` | `notes-machine-secret` | Machine-to-machine (no user involved) |
+| `notes-confidential` | `$NOTES_CONFIDENTIAL_CLIENT_SECRET` | Server-side app login |
+| `notes-machine` | `$NOTES_MACHINE_CLIENT_SECRET` | Machine-to-machine (no user involved) |
 
 For Scalekit integration, use `notes-confidential`.
 
@@ -156,13 +156,13 @@ If you want to test the Notes API **without going through the full login flow**,
 
 | How to authenticate | What to send |
 |---|---|
-| Bearer token (in `Authorization` header) | `e2e-bearer-token-abc12345` |
-| Basic auth (username / password) | `e2e-basic-user` / `e2e-basic-pass` |
-| API key (in `X-API-Key` header) | `e2e-apikey-abc12345` |
+| Bearer token (in `Authorization` header) | `$BEARER_TOKEN` |
+| Basic auth (username / password) | `e2e-basic-user` / `$BASIC_AUTH_PASSWORD` |
+| API key (in `X-API-Key` header) | `$API_KEY` |
 
 Example:
 ```bash
-curl -H "Authorization: Bearer e2e-bearer-token-abc12345" http://localhost:8000/notes
+curl -H "Authorization: Bearer $BEARER_TOKEN" http://localhost:8000/notes
 ```
 
 ---
@@ -216,7 +216,7 @@ Open **two terminal windows**.
 ```bash
 cd notes_provider/oidc_go
 go mod tidy
-OIDC_ISSUER=http://localhost:5556 ADMIN_API_KEY=dev-admin-key go run ./cmd/server
+OIDC_ISSUER=http://localhost:5556 ADMIN_API_KEY=$ADMIN_API_KEY go run ./cmd/server
 ```
 
 You should see:
@@ -232,7 +232,7 @@ source .venv/bin/activate
 OIDC_ISSUER=http://localhost:5556 \
 OIDC_ACCEPTED_AUDIENCES=notes-public-pkce,notes-confidential,notes-machine \
 OIDC_BACKEND_URL=http://localhost:5556 \
-ADMIN_API_KEY=dev-admin-key \
+ADMIN_API_KEY=$ADMIN_API_KEY \
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -246,7 +246,7 @@ curl http://localhost:8000/healthz
 TOKEN=$(curl -s -X POST http://localhost:8000/token \
   -d "grant_type=client_credentials" \
   -d "client_id=notes-machine" \
-  -d "client_secret=notes-machine-secret" \
+  -d "client_secret=$NOTES_MACHINE_CLIENT_SECRET" \
   -d "scope=openid" | jq -r .access_token)
 
 # Use the token to list notes
@@ -275,7 +275,7 @@ Stop both programs (Ctrl+C) and restart them with the ngrok URL:
 **Terminal 1 (Go):**
 ```bash
 OIDC_ISSUER=https://rockstar-tile-saturday.ngrok-free.dev \
-ADMIN_API_KEY=dev-admin-key \
+ADMIN_API_KEY=$ADMIN_API_KEY \
 go run ./cmd/server
 ```
 
@@ -284,7 +284,7 @@ go run ./cmd/server
 OIDC_ISSUER=https://rockstar-tile-saturday.ngrok-free.dev \
 OIDC_ACCEPTED_AUDIENCES=notes-public-pkce,notes-confidential,notes-machine \
 OIDC_BACKEND_URL=http://localhost:5556 \
-ADMIN_API_KEY=dev-admin-key \
+ADMIN_API_KEY=$ADMIN_API_KEY \
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -302,7 +302,7 @@ In the Scalekit dashboard, create a **Custom Connector** and fill in:
 | Authorization URL | `https://rockstar-tile-saturday.ngrok-free.dev/auth` |
 | Token URL | `https://rockstar-tile-saturday.ngrok-free.dev/token` |
 | Client ID | `notes-confidential` |
-| Client Secret | `notes-confidential-secret` |
+| Client Secret | `$NOTES_CONFIDENTIAL_CLIENT_SECRET` |
 | Scopes | `openid email offline_access` |
 | MCP Server URL | `https://rockstar-tile-saturday.ngrok-free.dev/mcp/` |
 
@@ -324,7 +324,7 @@ You need to **tell our Go app to allow this URL** before running the login flow.
 
 ```bash
 curl -X POST https://rockstar-tile-saturday.ngrok-free.dev/__admin/redirect_uris \
-  -H "X-Admin-Key: dev-admin-key" \
+  -H "X-Admin-Key: $ADMIN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"redirect_uri": "https://yourcompany.scalekit.cloud/sso/v1/oauth/conn_12345/callback", "ttl_seconds": 600}'
 ```
@@ -333,7 +333,7 @@ curl -X POST https://rockstar-tile-saturday.ngrok-free.dev/__admin/redirect_uris
 
 ```bash
 curl https://rockstar-tile-saturday.ngrok-free.dev/__admin/redirect_uris \
-  -H "X-Admin-Key: dev-admin-key"
+  -H "X-Admin-Key: $ADMIN_API_KEY"
 ```
 
 ### Remove it after testing
@@ -341,7 +341,7 @@ curl https://rockstar-tile-saturday.ngrok-free.dev/__admin/redirect_uris \
 ```bash
 curl -X DELETE \
   "https://rockstar-tile-saturday.ngrok-free.dev/__admin/redirect_uris?redirect_uri=https://yourcompany.scalekit.cloud/sso/v1/oauth/conn_12345/callback" \
-  -H "X-Admin-Key: dev-admin-key"
+  -H "X-Admin-Key: $ADMIN_API_KEY"
 ```
 
 ---

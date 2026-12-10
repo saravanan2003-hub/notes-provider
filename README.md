@@ -21,9 +21,9 @@ curl http://localhost:8000/.well-known/openid-configuration    # OIDC discovery 
 
 | Email | Password | `sub` |
 |---|---|---|
-| `alice@example.com` | `alice-pass` | `user-alice` |
-| `bob@example.com` | `bob-pass` | `user-bob` |
-| `carol@example.com` | `carol-pass` | `user-carol` |
+| `alice@example.com` | `$ALICE_PASSWORD` | `user-alice` |
+| `bob@example.com` | `$BOB_PASSWORD` | `user-bob` |
+| `carol@example.com` | `$CAROL_PASSWORD` | `user-carol` |
 
 ## Auth Schemes
 
@@ -31,17 +31,17 @@ All four schemes are accepted on `/mcp` and `/notes/*`.
 
 ### Basic Auth
 ```bash
-curl -u e2e-basic-user:e2e-basic-pass http://localhost:8000/notes
+curl -u e2e-basic-user:$BASIC_AUTH_PASSWORD http://localhost:8000/notes
 ```
 
 ### Bearer Token (static)
 ```bash
-curl -H "Authorization: Bearer e2e-bearer-token-abc12345" http://localhost:8000/notes
+curl -H "Authorization: Bearer $BEARER_TOKEN" http://localhost:8000/notes
 ```
 
 ### API Key
 ```bash
-curl -H "X-API-Key: e2e-apikey-abc12345" http://localhost:8000/notes
+curl -H "X-API-Key: $API_KEY" http://localhost:8000/notes
 ```
 
 ### OAuth 2.0
@@ -82,7 +82,7 @@ curl -X POST http://localhost:8000/token \
   -d "grant_type=authorization_code" \
   -d "code=<code>" \
   -d "client_id=notes-confidential" \
-  -d "client_secret=notes-confidential-secret" \
+  -d "client_secret=$NOTES_CONFIDENTIAL_CLIENT_SECRET" \
   -d "redirect_uri=http://localhost:8765/callback"
 ```
 
@@ -93,7 +93,7 @@ curl -X POST http://localhost:8000/token \
   -d "grant_type=refresh_token" \
   -d "refresh_token=<refresh_token>" \
   -d "client_id=notes-confidential" \
-  -d "client_secret=notes-confidential-secret"
+  -d "client_secret=$NOTES_CONFIDENTIAL_CLIENT_SECRET"
 ```
 
 #### Client Credentials (`notes-machine`)
@@ -102,7 +102,7 @@ curl -X POST http://localhost:8000/token \
 curl -X POST http://localhost:8000/token \
   -d "grant_type=client_credentials" \
   -d "client_id=notes-machine" \
-  -d "client_secret=notes-machine-secret" \
+  -d "client_secret=$NOTES_MACHINE_CLIENT_SECRET" \
   -d "scope=openid"
 # → access_token with sub="notes-machine" (no email)
 # Notes Provider maps this to principal: machine:notes-machine
@@ -118,7 +118,7 @@ The Notes Provider validates Bearer tokens by:
 5. User tokens: principal = `sub` (e.g. `user-alice`).
 6. Machine tokens: principal = `machine:{sub}` (no `email` claim).
 
-Static Bearer (`e2e-bearer-token-abc12345`) is still accepted as a fallback when the token isn't an RS256 JWT.
+Static Bearer (`$BEARER_TOKEN`) is still accepted as a fallback when the token isn't an RS256 JWT.
 
 ## MCP Tools
 
@@ -150,10 +150,10 @@ Protected by `X-Admin-Key` header.
 
 ```bash
 # List all notes for a user
-curl -H "X-Admin-Key: dev-admin-key" "localhost:8000/__admin/notes?user_id=user-alice"
+curl -H "X-Admin-Key: $ADMIN_API_KEY" "localhost:8000/__admin/notes?user_id=user-alice"
 
 # Delete all notes for a user
-curl -X DELETE -H "X-Admin-Key: dev-admin-key" "localhost:8000/__admin/notes?user_id=user-alice"
+curl -X DELETE -H "X-Admin-Key: $ADMIN_API_KEY" "localhost:8000/__admin/notes?user_id=user-alice"
 ```
 
 ## Adding to Scalekit
@@ -179,7 +179,7 @@ In the Scalekit dashboard → Connections → New:
 | Authorization URL | `https://abc123.ngrok.app/auth` |
 | Token URL | `https://abc123.ngrok.app/token` |
 | Client ID | `notes-confidential` |
-| Client Secret | `notes-confidential-secret` |
+| Client Secret | `$NOTES_CONFIDENTIAL_CLIENT_SECRET` |
 | Scopes | `openid profile email offline_access` |
 
 After saving, Scalekit shows a **redirect URI** (e.g. `https://api.scalekit.com/v1/connections/<id>/callback`). Restart the app with that URI added:
@@ -191,27 +191,27 @@ EXTRA_REDIRECT_URIS=https://api.scalekit.com/v1/connections/<id>/callback \
 uvicorn app.main:app --port 8000
 ```
 
-Then create a **Connected Account** → click the magic link → login as `alice@example.com` / `alice-pass`. Status = ACTIVE.
+Then create a **Connected Account** → click the magic link → login as `alice@example.com` / `$ALICE_PASSWORD`. Status = ACTIVE.
 
 ### Basic Connection
 
 | Field | Value |
 |---|---|
 | Username | `e2e-basic-user` |
-| Password | `e2e-basic-pass` |
+| Password | `$BASIC_AUTH_PASSWORD` |
 
 ### Bearer Token Connection
 
 | Field | Value |
 |---|---|
-| Token | `e2e-bearer-token-abc12345` |
+| Token | `$BEARER_TOKEN` |
 
 ### API Key Connection
 
 | Field | Value |
 |---|---|
 | Header name | `X-API-Key` |
-| Value | `e2e-apikey-abc12345` |
+| Value | `$API_KEY` |
 
 ## Environment Variables
 
@@ -221,7 +221,7 @@ Then create a **Connected Account** → click the magic link → login as `alice
 | `OIDC_ACCEPTED_AUDIENCES` | `""` (accept any) | Comma-separated client IDs |
 | `OIDC_LEEWAY_SECONDS` | `30` | Clock-skew tolerance for JWT `exp` |
 | `EXTRA_REDIRECT_URIS` | `""` | Comma-separated redirect URIs to whitelist (add Scalekit's callback here) |
-| `ADMIN_API_KEY` | `dev-admin-key` | Gates `/__admin/*` |
+| `ADMIN_API_KEY` | required | Gates `/__admin/*` |
 | `ACCESS_TOKEN_TTL` | `3600` | Token lifetime in seconds |
 | `REFRESH_TOKEN_TTL` | `86400` | Refresh token lifetime in seconds |
 
