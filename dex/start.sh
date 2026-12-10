@@ -25,7 +25,7 @@ echo "Starting Dex..."
 echo "Waiting for Dex gRPC on $GRPC_HOST..."
 for i in $(seq 1 30); do
   if grpcurl -plaintext -import-path /etc/dex -proto dex_api.proto \
-      -d '{}' "$GRPC_HOST" api.Dex/ListClients > /dev/null 2>&1; then
+      -d '{}' "$GRPC_HOST" api.Dex/GetVersion > /dev/null 2>&1; then
     echo "Dex gRPC is ready."
     break
   fi
