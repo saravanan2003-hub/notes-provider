@@ -24,4 +24,4 @@ services:
       OIDC_ACCEPTED_AUDIENCES: "notes-public-pkce,notes-confidential,notes-machine"
       OIDC_JWKS_CACHE_TTL: "300"
       OIDC_LEEWAY_SECONDS: "30"
-      ADMIN_API_KEY: "dev-admin-key"
+      ADMIN_API_KEY: "${ADMIN_API_KEY:?set in .env}"

@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, Response
 
 app = FastAPI(title="Dex Management API")
 
-MANAGE_API_KEY = os.environ.get("MANAGE_API_KEY", "dev-manage-key")
+MANAGE_API_KEY = os.environ["MANAGE_API_KEY"]
 DEX_HTTP = "http://localhost:15556"
 GRPC_HOST = "localhost:15557"
 PROTO_DIR = "/etc/dex"

@@ -155,7 +155,7 @@ OAUTH_CLIENTS = {
 ## Static Credentials (config.py)
 
 ```python
-BASIC_USERS    = {"e2e-basic-user":  "e2e-basic-pass"}
+BASIC_USERS    = {"e2e-basic-user":  "$BASIC_AUTH_PASSWORD"}
 BEARER_TOKENS  = {"e2e-bearer-token-xxxxxxxx": "e2e-bearer-user"}
 API_KEYS       = {"e2e-apikey-xxxxxxxx":       "e2e-apikey-user"}
 ADMIN_API_KEY  = <from env ADMIN_API_KEY>   # /__admin/* only
@@ -216,7 +216,7 @@ JWT_SECRET=dev OAUTH_CLIENT_SECRET=dev ADMIN_API_KEY=dev \
 
 # Smoke checks
 curl localhost:8000/healthz
-curl -u e2e-basic-user:e2e-basic-pass \
+curl -u e2e-basic-user:$BASIC_AUTH_PASSWORD \
      "localhost:8000/__admin/notes?user_id=e2e-basic-user"
 ```
 
@@ -266,7 +266,7 @@ No modifications to existing repo files at this stage.
 
 1. **Boots locally** — `curl localhost:8000/healthz` → `{"status":"ok"}`
 2. **All 4 auth schemes accepted** on `/mcp`:
-   - Basic: `curl -u e2e-basic-user:e2e-basic-pass ...` → 200
+   - Basic: `curl -u e2e-basic-user:$BASIC_AUTH_PASSWORD ...` → 200
    - Bearer: `curl -H "Authorization: Bearer e2e-bearer-token-xxxxxxxx" ...` → 200
    - API Key: `curl -H "X-API-Key: e2e-apikey-xxxxxxxx" ...` → 200
    - OAuth JWT: complete authorize → token round-trip, then `curl -H "Authorization: Bearer <jwt>" ...` → 200
@@ -322,17 +322,17 @@ Dex was considered and removed (it requires Go). The OIDC provider is now a **Py
 
 | Email | Password | `sub` |
 |---|---|---|
-| `alice@example.com` | `alice-pass` | `user-alice` |
-| `bob@example.com` | `bob-pass` | `user-bob` |
-| `carol@example.com` | `carol-pass` | `user-carol` |
+| `alice@example.com` | `$ALICE_PASSWORD` | `user-alice` |
+| `bob@example.com` | `$BOB_PASSWORD` | `user-bob` |
+| `carol@example.com` | `$CAROL_PASSWORD` | `user-carol` |
 
 ### All four auth schemes
 
 | Scheme | Header | Credential |
 |---|---|---|
-| Basic | `Authorization: Basic <b64>` | `e2e-basic-user` / `e2e-basic-pass` |
-| Bearer (static) | `Authorization: Bearer <token>` | `e2e-bearer-token-abc12345` |
-| API Key | `X-API-Key: <key>` | `e2e-apikey-abc12345` |
+| Basic | `Authorization: Basic <b64>` | `e2e-basic-user` / `$BASIC_AUTH_PASSWORD` |
+| Bearer (static) | `Authorization: Bearer <token>` | `$BEARER_TOKEN` |
+| API Key | `X-API-Key: <key>` | `$API_KEY` |
 | OAuth 2.0 | `Authorization: Bearer <RS256 JWT>` | see OIDC clients above |
 
 ### Environment variables
@@ -344,7 +344,7 @@ Dex was considered and removed (it requires Go). The OIDC provider is now a **Py
 | `OIDC_JWKS_CACHE_TTL` | `300` | No longer used (in-process key), kept for future |
 | `OIDC_LEEWAY_SECONDS` | `30` | Clock-skew tolerance for JWT `exp` |
 | `EXTRA_REDIRECT_URIS` | `""` | Comma-separated URIs to add to OAuth client allow-lists (for Scalekit callback) |
-| `ADMIN_API_KEY` | `dev-admin-key` | For `/__admin/*` endpoints |
+| `ADMIN_API_KEY` | required | For `/__admin/*` endpoints |
 
 ### How to run locally
 
@@ -365,12 +365,12 @@ uvicorn app.main:app --port 8000
 - Authorization URL: `<OIDC_ISSUER>/auth`
 - Token URL: `<OIDC_ISSUER>/token`
 - Client ID: `notes-confidential`
-- Client Secret: `notes-confidential-secret`
+- Client Secret: `$NOTES_CONFIDENTIAL_CLIENT_SECRET`
 - Scopes: `openid profile email offline_access`
 - After creating the connection, copy Scalekit's redirect URI and set `EXTRA_REDIRECT_URIS=<that URI>`, then restart.
 
-**Basic Connection:** username `e2e-basic-user`, password `e2e-basic-pass`
+**Basic Connection:** username `e2e-basic-user`, password `$BASIC_AUTH_PASSWORD`
 
-**Bearer Token Connection:** token value `e2e-bearer-token-abc12345`
+**Bearer Token Connection:** token value `$BEARER_TOKEN`
 
-**API Key Connection:** header `X-API-Key`, value `e2e-apikey-abc12345`
+**API Key Connection:** header `X-API-Key`, value `$API_KEY`

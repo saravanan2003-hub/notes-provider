@@ -25,15 +25,15 @@ enablePasswordDB: true
 
 staticPasswords:
   - email: "alice@example.com"
-    hash: "$2b$10$iTA0DGjsarPEGkqMI1igwukHeexjwExdBV7jyWQkCNhI1IFk05NKC"
+    hashFromEnv: ALICE_PASSWORD_HASH
     username: "alice"
     userID: "user-alice"
   - email: "bob@example.com"
-    hash: "$2b$10$Uyb//SCBy1MGyDIf6.Oa7OP5fOG.m63NG.RewxPP5FTz1J4ly5YUW"
+    hashFromEnv: BOB_PASSWORD_HASH
     username: "bob"
     userID: "user-bob"
   - email: "carol@example.com"
-    hash: "$2b$10$Xo5wWOrwdoXKc6ctUaAbIuuunuNOBNDHK2xEQSHSEWyh/vg9Gtxym"
+    hashFromEnv: CAROL_PASSWORD_HASH
     username: "carol"
     userID: "user-carol"
 

@@ -9,7 +9,17 @@ services:
       - key: ISSUER
         value: https://notes-dex.onrender.com
       - key: MANAGE_API_KEY
-        value: dex-api-key
+        sync: false
+      - key: NOTES_CONFIDENTIAL_CLIENT_SECRET
+        sync: false
+      - key: NOTES_MACHINE_CLIENT_SECRET
+        sync: false
+      - key: ALICE_PASSWORD_HASH
+        sync: false
+      - key: BOB_PASSWORD_HASH
+        sync: false
+      - key: CAROL_PASSWORD_HASH
+        sync: false
 
   - type: web
     name: notes-provider
@@ -28,4 +38,16 @@ services:
       - key: MCP_RESOURCE_URL
         value: https://notes-provider-20dy.onrender.com
       - key: ADMIN_API_KEY
-        generateValue: true
+        sync: false
+      - key: BASIC_AUTH_USERNAME
+        sync: false
+      - key: BASIC_AUTH_PASSWORD
+        sync: false
+      - key: BEARER_TOKEN
+        sync: false
+      - key: API_KEY
+        sync: false
+      - key: API_KEY_PREFIX_RAW
+        sync: false
+      - key: API_KEY_SUFFIX_RAW
+        sync: false
