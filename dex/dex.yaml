@@ -3,13 +3,16 @@ issuer: $ISSUER
 storage:
   type: memory
 
+# Dex listens on loopback only. The management API (manage.py) is the one public port: it serves
+# /__manage and /register itself and proxies everything else here. A public Dex port lets a host
+# such as Render route the service's traffic straight to Dex, bypassing the management API.
 web:
-  http: 0.0.0.0:15556
+  http: 127.0.0.1:15556
   allowedOrigins:
     - "*"
 
 grpc:
-  addr: 0.0.0.0:15557
+  addr: 127.0.0.1:15557
 
 oauth2:
   responseTypes:

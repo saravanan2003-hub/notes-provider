@@ -28,7 +28,7 @@ fi
 echo "Waiting for Dex gRPC on $HOST..."
 for i in $(seq 1 30); do
   if grpcurl -plaintext -import-path /tmp -proto dex_api.proto \
-    -d '{}' "$HOST" api.Dex/ListClients > /dev/null 2>&1; then
+    -d '{}' "$HOST" api.Dex/GetVersion > /dev/null 2>&1; then
     break
   fi
   sleep 1
